@@ -330,10 +330,13 @@ class LauncherTests(TempDirTest):
 
     def launch(self, folder, *args):
         if ON_WINDOWS:
-            command = ["cmd.exe", "/d", "/c", os.path.join(folder, "SwitchPlatform.bat")]
+            # Same quoting as typing the command into a Command Prompt window.
+            line = subprocess.list2cmdline(
+                [os.path.join(folder, "SwitchPlatform.bat")] + list(args))
+            command = 'cmd.exe /d /s /c "%s"' % line
         else:
-            command = ["sh", os.path.join(folder, "SwitchPlatform.command")]
-        result = subprocess.run(command + list(args), stdout=subprocess.PIPE,
+            command = ["sh", os.path.join(folder, "SwitchPlatform.command")] + list(args)
+        result = subprocess.run(command, stdout=subprocess.PIPE,
                                 stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
                                 universal_newlines=True)
         return result.returncode, result.stdout
